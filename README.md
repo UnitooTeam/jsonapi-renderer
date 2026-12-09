@@ -114,8 +114,9 @@ This returns a JSON API compliant hash representing the described document.
 
 ### Caching
 
-The generated JSON fragments can be cached in any cache implementation
-supporting the `fetch_multi` method.
+The hashes generated for each resource (the result of `as_jsonapi`) can be
+cached in any cache implementation supporting the `fetch_multi` method, so
+the rendered document can be serialized with any JSON library, such as Oj.
 
 When using caching, the serializable resources must implement an
 additional `jsonapi_cache_key` method:
