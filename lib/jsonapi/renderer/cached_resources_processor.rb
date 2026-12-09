@@ -4,7 +4,12 @@ module JSONAPI
   class Renderer
     # @private
     class CachedResourcesProcessor < ResourcesProcessor
+      # Entries cached by earlier versions hold pre-rendered JSON as a
+      # JSONString: keep the class so they load and render as raw JSON.
       class JSONString < String
+        def to_json(*)
+          self
+        end
       end
 
       def initialize(cache)

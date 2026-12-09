@@ -5,6 +5,10 @@ class Cache
     @cache = {}
   end
 
+  def write(key, value)
+    @cache[key] = value
+  end
+
   def fetch_multi(*keys)
     keys.each_with_object({}) do |k, h|
       @cache[k] = yield(k) unless @cache.key?(k)
@@ -30,7 +34,7 @@ describe JSONAPI::Renderer, '#render' do
     @users[1].posts = [@posts[0], @posts[2]]
   end
 
-  it 'renders included relationships' do
+  it 'renders included relationships from cached jsonapi hashes' do
     cache = Cache.new
     # Warm up the cache.
     subject.render(data: @users[0],
@@ -96,6 +100,20 @@ describe JSONAPI::Renderer, '#render' do
     }
 
     expect(JSON.parse(actual.to_json)).to eq(JSON.parse(expected.to_json))
-    # expect(actual[:data]).to be_a(JSONAPI::Renderer::CachedResourcesProcessor::JSONString)
+    expect(actual[:data]).to be_a(Hash)
+  end
+
+  it 'renders entries cached as JSONString by earlier versions as raw JSON' do
+    user = @users[2]
+    hash = user.as_jsonapi(include: [], fields: nil)
+    cache = Cache.new
+    cache.write(
+      user.jsonapi_cache_key(include: [], fields: nil),
+      JSONAPI::Renderer::CachedResourcesProcessor::JSONString.new(hash.to_json)
+    )
+
+    actual = subject.render(data: user, cache: cache)
+
+    expect(JSON.parse(actual.to_json)).to eq(JSON.parse({ data: hash }.to_json))
   end
 end
